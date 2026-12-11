@@ -17,23 +17,23 @@
 
 <div class="card">
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table table-stack align-middle mb-0">
             <thead class="table-light"><tr><th>Restoran</th><th class="d-none d-md-table-cell">Pemilik</th><th>Status</th><th class="d-none d-lg-table-cell">Menu</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>
             @forelse ($restaurants as $restaurant)
                 <tr>
-                    <td>
+                    <td class="cell-main">
                         <div class="fw-semibold">{{ $restaurant->name }}</div>
                         <div class="small text-muted">{{ $restaurant->address }}</div>
                         @if ($restaurant->rejection_reason)<div class="small text-danger">Alasan: {{ $restaurant->rejection_reason }}</div>@endif
                     </td>
-                    <td class="d-none d-md-table-cell small">{{ $restaurant->owner->name }}<br><span class="text-muted">{{ $restaurant->owner->email }}</span></td>
-                    <td>
-                        <x-status-badge :status="$restaurant->status" />
-                        @unless ($restaurant->is_active)<span class="badge text-bg-dark">Nonaktif</span>@endunless
+                    <td class="d-none d-md-table-cell small" data-label="Pemilik"><span>{{ $restaurant->owner->name }}<br><span class="text-muted">{{ $restaurant->owner->email }}</span></span></td>
+                    <td data-label="Status">
+                        <span><x-status-badge :status="$restaurant->status" />
+                        @unless ($restaurant->is_active)<span class="badge text-bg-dark">Nonaktif</span>@endunless</span>
                     </td>
-                    <td class="d-none d-lg-table-cell">{{ $restaurant->menus_count }}</td>
-                    <td class="text-end" style="min-width: 200px">
+                    <td class="d-none d-lg-table-cell" data-label="Menu">{{ $restaurant->menus_count }}</td>
+                    <td class="text-end cell-actions" style="min-width: 200px">
                         <div class="d-flex flex-wrap gap-1 justify-content-end">
                             @if ($restaurant->status->value !== 'approved')
                                 <form method="POST" action="{{ route('admin.restaurants.approve', $restaurant) }}">@csrf @method('PATCH')

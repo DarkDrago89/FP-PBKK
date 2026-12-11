@@ -101,6 +101,13 @@ TC-16 (tampilan 360 px) diuji manual lewat DevTools.
 | Notifikasi (database) | `app/Notifications`, `public/js/app.js` (polling 5 detik) |
 | Tampilan | `resources/views`, `public/css/app.css` |
 
+## Tampilan & foto demo
+
+- Tampilan responsif dari HP (360 px) sampai desktop. Di layar < 992 px muncul navigasi bawah sesuai peran,
+  tabel admin/penjual berubah menjadi kartu bertumpuk, dan kategori bisa digeser horizontal.
+- Foto makanan data demo (23 foto, lisensi Unsplash) ada di `database/seeders/images/` beserta `CREDITS.md`.
+  Seeder menyalinnya ke `storage/app/public/demo/`, jadi jalankan `php artisan storage:link` agar foto tampil.
+
 ## Catatan cakupan
 
 - Semua requirement **Must** sudah dikerjakan.

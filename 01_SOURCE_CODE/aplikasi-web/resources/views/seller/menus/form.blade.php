@@ -4,7 +4,7 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <a href="{{ route('seller.menus.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Daftar menu</a>
+        <a href="{{ route('seller.menus.index') }}" class="section-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Daftar menu</a>
         <div class="card mt-2">
             <div class="card-body p-4">
                 <h1 class="h4 fw-bold mb-4">{{ $menu->exists ? 'Ubah menu' : 'Tambah menu' }}</h1>
@@ -46,7 +46,7 @@
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
-                            <div class="form-check form-switch">
+                            <div class="form-check form-switch form-switch-lg">
                                 <input type="hidden" name="is_available" value="0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="is_available" name="is_available" value="1" @checked(old('is_available', $menu->is_available))>
                                 <label class="form-check-label" for="is_available">Tersedia untuk dipesan</label>

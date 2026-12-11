@@ -17,20 +17,20 @@
 
 <div class="card">
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table table-stack align-middle mb-0">
             <thead class="table-light"><tr><th>Nama</th><th class="d-none d-md-table-cell">Email</th><th>Peran</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>
             @foreach ($users as $user)
                 <tr>
-                    <td>
+                    <td class="cell-main">
                         <div class="fw-semibold">{{ $user->name }}</div>
                         @if ($user->restaurant)<div class="small text-muted">{{ $user->restaurant->name }}</div>@endif
-                        <div class="small text-muted d-md-none">{{ $user->email }}</div>
+                        
                     </td>
-                    <td class="d-none d-md-table-cell">{{ $user->email }}</td>
-                    <td><span class="badge text-bg-light border">{{ $user->role->label() }}</span></td>
-                    <td><span class="badge rounded-pill {{ $user->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-                    <td class="text-end">
+                    <td class="d-none d-md-table-cell text-break" data-label="Email">{{ $user->email }}</td>
+                    <td data-label="Peran"><span class="badge text-bg-light border">{{ $user->role->label() }}</span></td>
+                    <td data-label="Status"><span class="badge rounded-pill {{ $user->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                    <td class="text-end cell-actions">
                         @unless ($user->isAdmin())
                             <form method="POST" action="{{ route('admin.users.toggle', $user) }}">@csrf @method('PATCH')
                                 <button class="btn btn-sm {{ $user->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"

@@ -22,7 +22,7 @@
         el.setAttribute('role', 'alert');
         el.innerHTML = `
             <div class="toast-header">
-                <i class="bi bi-${escapeHtml(item.icon)} text-primary me-2"></i>
+                <i class="bi bi-${escapeHtml(item.icon)} text-primary me-2" aria-hidden="true"></i>
                 <strong class="me-auto">${escapeHtml(item.title)}</strong>
                 <small class="text-muted">${escapeHtml(item.time)}</small>
                 <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Tutup"></button>
@@ -105,6 +105,25 @@
         poll();
         setInterval(poll, POLL_MS);
     }
+
+    // Tombol −/+ pada [data-stepper]: ubah nilai input jumlah; data-autosubmit mengirim form langsung.
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-stepper] [data-step]');
+        if (!btn) return;
+        const wrap = btn.closest('[data-stepper]');
+        const input = wrap.querySelector('input[type=number]');
+        const min = Number(input.min || 1), max = Number(input.max || 50);
+        const next = Math.min(max, Math.max(min, Number(input.value || min) + Number(btn.dataset.step)));
+        if (next === Number(input.value)) return;
+        input.value = next;
+        if (wrap.hasAttribute('data-autosubmit')) wrap.closest('form').requestSubmit();
+    });
+
+    // Klik di mana saja dalam .field-box memfokuskan input-nya
+    document.addEventListener('click', (event) => {
+        const box = event.target.closest('.field-box');
+        if (box && event.target === box) box.querySelector('input')?.focus();
+    });
 
     // Konfirmasi untuk tombol aksi penting: <button data-confirm="Yakin?">
     document.addEventListener('submit', (event) => {

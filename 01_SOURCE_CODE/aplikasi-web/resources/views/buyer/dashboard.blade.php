@@ -28,7 +28,7 @@
         @forelse ($toReview as $order)
             <a href="{{ route('orders.show', $order) }}" class="card mb-2 text-reset text-decoration-none resto-card">
                 <div class="card-body d-flex justify-content-between">
-                    <span>{{ $order->restaurant->name }}</span><span class="text-warning"><i class="bi bi-star"></i> Nilai</span>
+                    <span>{{ $order->restaurant->name }}</span><span class="text-primary fw-semibold"><i class="bi bi-star" aria-hidden="true"></i> Nilai</span>
                 </div>
             </a>
         @empty

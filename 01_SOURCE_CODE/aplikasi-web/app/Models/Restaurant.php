@@ -74,6 +74,38 @@ class Restaurant extends Model
         return $this->logo ? Storage::disk('public')->url($this->logo) : null;
     }
 
+    /** Dua kategori menu terbanyak, mis. "Nasi · Minuman" (butuh relasi menus.category dimuat). */
+    public function cuisineLabel(): string
+    {
+        return $this->menus
+            ->countBy(fn (Menu $menu) => $menu->category?->name)
+            ->sortDesc()
+            ->keys()
+            ->filter()
+            ->take(2)
+            ->join(' · ');
+    }
+
+    /** Ikon kategori dominan untuk placeholder gambar. */
+    public function iconKey(): string
+    {
+        $top = $this->menus->countBy(fn (Menu $menu) => $menu->category_id)->sortDesc()->keys()->first();
+
+        return $this->menus->firstWhere('category_id', $top)?->category?->iconKey() ?? 'store';
+    }
+
+    /** Tingkat harga 1–3 dari rata-rata harga menu (butuh withAvg('menus', 'price')). */
+    public function priceLevel(): int
+    {
+        $avg = (float) ($this->menus_avg_price ?? 0);
+
+        return match (true) {
+            $avg >= 30000 => 3,
+            $avg >= 18000 => 2,
+            default => 1,
+        };
+    }
+
     public function hours(): string
     {
         return substr($this->open_time, 0, 5).'–'.substr($this->close_time, 0, 5);

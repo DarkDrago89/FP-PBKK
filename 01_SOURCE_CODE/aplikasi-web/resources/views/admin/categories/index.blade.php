@@ -19,12 +19,12 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table table-stack align-middle mb-0">
                     <thead class="table-light"><tr><th>Nama</th><th>Jumlah menu</th><th class="text-end">Aksi</th></tr></thead>
                     <tbody>
                     @foreach ($categories as $category)
                         <tr>
-                            <td style="min-width: 220px">
+                            <td class="cell-main" style="min-width: 220px">
                                 <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="d-flex gap-2" id="edit-{{ $category->id }}">
                                     @csrf @method('PUT')
                                     <input type="hidden" name="category_id" value="{{ $category->id }}">
@@ -34,8 +34,8 @@
                                 </form>
                                 @if ($errors->has('name') && old('category_id') == $category->id)<div class="small text-danger">{{ $errors->first('name') }}</div>@endif
                             </td>
-                            <td>{{ $category->menus_count }}</td>
-                            <td class="text-end">
+                            <td data-label="Jumlah menu">{{ $category->menus_count }}</td>
+                            <td class="text-end cell-actions">
                                 <form method="POST" action="{{ route('admin.categories.destroy', $category) }}">@csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" data-confirm="Hapus kategori {{ $category->name }}?" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>

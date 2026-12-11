@@ -23,16 +23,16 @@
     <div class="col-lg-5">
         <div class="card h-100"><div class="card-body">
             <h2 class="h6 fw-bold">Restoran dengan penjualan tertinggi</h2>
-            <table class="table table-sm mb-0">
-                <thead><tr><th>#</th><th>Restoran</th><th class="text-end">Pesanan</th><th class="text-end">Penjualan</th></tr></thead>
+            <div class="table-responsive"><table class="table table-sm mb-0 report-table">
+                <thead><tr><th class="d-none d-sm-table-cell">#</th><th>Restoran</th><th class="text-end">Pesanan</th><th class="text-end">Penjualan</th></tr></thead>
                 <tbody>
                 @forelse ($report['topRestaurants'] as $i => $row)
-                    <tr><td>{{ $i + 1 }}</td><td>{{ $row->name }}</td><td class="text-end">{{ $row->order_count }}</td><td class="text-end text-nowrap">{{ rupiah($row->revenue) }}</td></tr>
+                    <tr><td class="d-none d-sm-table-cell">{{ $i + 1 }}</td><td>{{ $row->name }}</td><td class="text-end">{{ $row->order_count }}</td><td class="text-end text-nowrap">{{ rupiah($row->revenue) }}</td></tr>
                 @empty
                     <tr><td colspan="4" class="text-muted text-center">Belum ada penjualan.</td></tr>
                 @endforelse
                 </tbody>
-            </table>
+            </table></div>
         </div></div>
     </div>
 </div>

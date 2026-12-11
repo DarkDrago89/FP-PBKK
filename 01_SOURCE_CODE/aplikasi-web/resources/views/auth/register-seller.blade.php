@@ -6,7 +6,7 @@
     <div class="col-lg-8">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h4 fw-bold mb-1">Daftarkan restoran Anda</h1>
+                <h1 class="h2 mb-1">Daftarkan restoran Anda</h1>
                 <p class="text-muted mb-4">Setelah mendaftar, restoran menunggu approval super admin sebelum tampil di katalog.</p>
                 <form method="POST" action="{{ route('register.seller') }}" enctype="multipart/form-data" novalidate>
                     @csrf

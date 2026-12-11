@@ -19,11 +19,14 @@ class HomeController extends Controller
         $restaurants = Restaurant::visible()
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
+            ->withAvg('menus', 'price')
+            ->with(['menus' => fn ($m) => $m->select('id', 'restaurant_id', 'category_id')->with('category:id,name')])
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('name', 'like', "%{$q}%")
                 ->orWhereHas('menus', fn ($m) => $m->where('name', 'like', "%{$q}%"))))
             ->when($categoryId, fn ($query) => $query->whereHas('menus', fn ($m) => $m->where('category_id', $categoryId)))
             ->orderByDesc('is_open')
+            ->orderByDesc('reviews_avg_rating')
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();

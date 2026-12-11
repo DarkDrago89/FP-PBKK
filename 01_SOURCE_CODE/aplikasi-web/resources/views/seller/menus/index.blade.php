@@ -12,27 +12,27 @@
 
 <div class="card">
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table table-stack align-middle mb-0">
             <thead class="table-light"><tr><th>Menu</th><th class="d-none d-md-table-cell">Kategori</th><th>Harga</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>
             @forelse ($menus as $menu)
                 <tr>
-                    <td>
+                    <td class="cell-main">
                         <div class="d-flex align-items-center gap-2">
                             <x-thumb :src="$menu->photoUrl()" :name="$menu->name" icon="egg-fried" size="sm" />
                             <span class="fw-semibold">{{ $menu->name }}</span>
                         </div>
                     </td>
-                    <td class="d-none d-md-table-cell">{{ $menu->category->name }}</td>
-                    <td class="text-nowrap">{{ rupiah($menu->price) }}</td>
-                    <td>
+                    <td class="d-none d-md-table-cell" data-label="Kategori">{{ $menu->category->name }}</td>
+                    <td class="text-nowrap" data-label="Harga">{{ rupiah($menu->price) }}</td>
+                    <td data-label="Status">
                         <form method="POST" action="{{ route('seller.menus.toggle', $menu) }}">@csrf @method('PATCH')
-                            <button class="badge border-0 rounded-pill {{ $menu->is_available ? 'text-bg-success' : 'text-bg-secondary' }}" title="Klik untuk mengubah">
-                                {{ $menu->is_available ? 'Tersedia' : 'Habis' }}
+                            <button class="btn btn-sm toggle-pill {{ $menu->is_available ? 'is-on' : '' }}" aria-pressed="{{ $menu->is_available ? 'true' : 'false' }}" aria-label="{{ $menu->name }}: {{ $menu->is_available ? 'tersedia' : 'habis' }}, ketuk untuk mengubah">
+                                <span class="dot" aria-hidden="true"></span>{{ $menu->is_available ? 'Tersedia' : 'Habis' }}
                             </button>
                         </form>
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end text-nowrap cell-actions">
                         <a href="{{ route('seller.menus.edit', $menu) }}" class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
                         <form method="POST" action="{{ route('seller.menus.destroy', $menu) }}" class="d-inline">@csrf @method('DELETE')
                             <button class="btn btn-sm btn-outline-danger" data-confirm="Hapus menu {{ $menu->name }}?" aria-label="Hapus"><i class="bi bi-trash"></i></button>

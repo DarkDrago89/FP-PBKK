@@ -16,6 +16,8 @@ use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -37,15 +39,54 @@ class DatabaseSeeder extends Seeder
         'Dessert' => ['Es Krim Coklat', 'Pudding Mangga', 'Klepon', 'Dadar Gulung'],
     ];
 
-    private const RESTAURANT_NAMES = [
-        'Warung Bu Sri', 'Dapur Nusantara', 'Kedai Kopi Senja', 'Ayam Geprek Mantap', 'Soto Pak Kumis',
-        'Sate Madura Cak Mat', 'Mie Aceh Bang Joel', 'Nasi Padang Sederhana', 'Bakso Solo Pak Min', 'Seafood 99',
-        'Es Teler Juara', 'Pecel Lele Lamongan', 'Gado-gado Bu Tini', 'Rawon Setan Jaya', 'Kwetiau Akiun',
-        'Roti Bakar Eddy', 'Dapur Mama Ani', 'Iga Bakar Si Jangkung', 'Nasi Uduk Kebon Kacang', 'Teh Tarik Corner',
+    /** Nama restoran => [kategori andalan, foto sampul]. */
+    private const RESTAURANTS = [
+        'Warung Bu Sri' => ['Nasi', 'nasi-1'],
+        'Dapur Nusantara' => ['Nasi', 'nasi-2'],
+        'Kedai Kopi Senja' => ['Minuman', 'minuman-2'],
+        'Ayam Geprek Mantap' => ['Ayam & Daging', 'ayam-3'],
+        'Soto Pak Kumis' => ['Sayur & Sup', 'sayur-3'],
+        'Sate Madura Cak Mat' => ['Ayam & Daging', 'ayam-1'],
+        'Mie Aceh Bang Joel' => ['Mie & Pasta', 'mie-2'],
+        'Nasi Padang Sederhana' => ['Nasi', 'nasi-3'],
+        'Bakso Solo Pak Min' => ['Mie & Pasta', 'mie-3'],
+        'Seafood 99' => ['Seafood', 'seafood-3'],
+        'Es Teler Juara' => ['Dessert', 'dessert-1'],
+        'Pecel Lele Lamongan' => ['Seafood', 'seafood-2'],
+        'Gado-gado Bu Tini' => ['Sayur & Sup', 'sayur-2'],
+        'Rawon Setan Jaya' => ['Sayur & Sup', 'sayur-1'],
+        'Kwetiau Akiun' => ['Mie & Pasta', 'mie-1'],
+        'Roti Bakar Eddy' => ['Camilan', 'camilan-1'],
+        'Dapur Mama Ani' => ['Nasi', 'nasi-2'],
+        'Iga Bakar Si Jangkung' => ['Ayam & Daging', 'ayam-2'],
+        'Nasi Uduk Kebon Kacang' => ['Nasi', 'nasi-3'],
+        'Teh Tarik Corner' => ['Minuman', 'minuman-1'],
+    ];
+
+    /** Kata kunci nama menu -> foto paling cocok (database/seeders/images). */
+    private const PHOTO_BY_NAME = [
+        'Nasi Goreng' => ['nasi-1', 'nasi-2'], 'Nasi Campur' => ['nasi-3'], 'Nasi Uduk' => ['nasi-3'],
+        'Sate' => ['ayam-1', 'ayam-2'], 'Ayam' => ['ayam-3'], 'Iga' => ['ayam-2'], 'Empal' => ['ayam-3'],
+        'Mie Goreng' => ['mie-1', 'mie-2'], 'Kwetiau' => ['mie-1'], 'Bihun' => ['mie-2'], 'Mie Ayam' => ['mie-3'], 'Mie Aceh' => ['mie-2'],
+        'Ikan' => ['seafood-1', 'seafood-2'], 'Lele' => ['seafood-2'], 'Udang' => ['seafood-3'], 'Cumi' => ['camilan-3'],
+        'Soto' => ['sayur-3'], 'Sop' => ['sayur-2'], 'Rawon' => ['sayur-1'], 'Gado' => ['sayur-1'],
+        'Pisang' => ['camilan-1'], 'Tahu' => ['camilan-2'], 'Cireng' => ['camilan-2'],
+        'Teh' => ['minuman-1'], 'Kopi' => ['minuman-2'], 'Jus' => ['minuman-3'], 'Es Kelapa' => ['minuman-3'],
+        'Pudding' => ['dessert-1'], 'Es Krim' => ['dessert-2'],
+    ];
+
+    /** Foto cadangan per kategori bila nama menu tidak cocok kata kunci mana pun. */
+    private const PHOTO_BY_CATEGORY = [
+        'Nasi' => ['nasi-1', 'nasi-2', 'nasi-3'], 'Mie & Pasta' => ['mie-1', 'mie-2', 'mie-3'],
+        'Ayam & Daging' => ['ayam-1', 'ayam-2', 'ayam-3'], 'Seafood' => ['seafood-1', 'seafood-2', 'seafood-3'],
+        'Sayur & Sup' => ['sayur-1', 'sayur-2', 'sayur-3'], 'Camilan' => ['camilan-1', 'camilan-2', 'camilan-3'],
+        'Minuman' => ['minuman-1', 'minuman-2', 'minuman-3'], 'Dessert' => ['dessert-1', 'dessert-2'],
     ];
 
     public function run(): void
     {
+        $this->publishDemoPhotos();
+
         User::create([
             'name' => 'Super Admin',
             'email' => 'admin@pesanyuk.test',
@@ -61,7 +102,8 @@ class DatabaseSeeder extends Seeder
         ])->merge(User::factory()->count(9)->create());
 
         $restaurants = collect();
-        foreach (self::RESTAURANT_NAMES as $i => $name) {
+        $i = 0;
+        foreach (self::RESTAURANTS as $name => [$signature, $cover]) {
             $owner = User::create([
                 'name' => $i === 0 ? 'Pak Budi' : fake()->name(),
                 'email' => $i === 0 ? 'penjual@pesanyuk.test' : 'penjual'.($i + 1).'@pesanyuk.test',
@@ -89,23 +131,47 @@ class DatabaseSeeder extends Seeder
                 'rejection_reason' => $status === RestaurantStatus::Rejected ? 'Alamat restoran kurang lengkap.' : null,
             ]);
 
-            $this->seedMenus($restaurant, $categories->all());
+            $this->seedMenus($restaurant, $categories->all(), $signature);
+            $restaurant->update(['logo' => 'demo/'.$cover.'.jpg']);
             $restaurants->push($restaurant);
+            $i++;
         }
 
         $this->seedOrderHistory($buyers, $restaurants->filter(fn ($r) => $r->status === RestaurantStatus::Approved));
     }
 
-    /** 15 menu per restoran, diambil dari beberapa kategori. */
-    private function seedMenus(Restaurant $restaurant, array $categories): void
+    /** Salin foto demo dari database/seeders/images ke disk public (storage/app/public/demo). */
+    private function publishDemoPhotos(): void
     {
-        $pool = collect(self::MENU_NAMES)
-            ->flatMap(fn ($names, $cat) => collect($names)->map(fn ($n) => [$cat, $n]))
-            ->shuffle()
-            ->take(15);
+        Storage::disk('public')->deleteDirectory('demo');
+        foreach (File::glob(database_path('seeders/images/*.jpg')) as $file) {
+            Storage::disk('public')->put('demo/'.basename($file), File::get($file));
+        }
+    }
+
+    private function photoFor(string $menuName, string $category): string
+    {
+        foreach (self::PHOTO_BY_NAME as $keyword => $photos) {
+            if (str_contains($menuName, $keyword)) {
+                return 'demo/'.$photos[array_rand($photos)].'.jpg';
+            }
+        }
+        $photos = self::PHOTO_BY_CATEGORY[$category];
+
+        return 'demo/'.$photos[array_rand($photos)].'.jpg';
+    }
+
+    /** 15 menu per restoran: kategori andalan lebih dulu, lalu kategori lain. */
+    private function seedMenus(Restaurant $restaurant, array $categories, string $signature): void
+    {
+        // 6 menu dari kategori andalan + 9 menu dari kategori lain, agar label masakan sesuai nama restoran.
+        $all = collect(self::MENU_NAMES)->flatMap(fn ($names, $cat) => collect($names)->map(fn ($n) => [$cat, $n]));
+        $own = $all->filter(fn ($m) => $m[0] === $signature)->shuffle()->take(6);
+        $pool = $own->concat($all->reject(fn ($m) => $m[0] === $signature)->shuffle()->take(15 - $own->count()));
 
         foreach ($pool as [$cat, $name]) {
             Menu::create([
+                'photo' => $this->photoFor($name, $cat),
                 'restaurant_id' => $restaurant->id,
                 'category_id' => $categories[$cat]->id,
                 'name' => $name,

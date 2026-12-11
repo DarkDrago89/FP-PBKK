@@ -2,11 +2,8 @@
 @section('title', 'Masuk')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 fw-bold mb-1">Masuk</h1>
+<x-auth-shell>
+                <h1 class="h2 mb-1">Masuk</h1>
                 <p class="text-muted mb-4">Pembeli, penjual, dan admin masuk lewat halaman ini.</p>
                 <form method="POST" action="{{ route('login') }}" novalidate>
                     @csrf
@@ -29,8 +26,5 @@
                 <hr>
                 <p class="small text-center mb-1">Belum punya akun? <a href="{{ route('register') }}">Daftar sebagai pembeli</a></p>
                 <p class="small text-center mb-0">Punya restoran? <a href="{{ route('register.seller') }}">Daftar sebagai penjual</a></p>
-            </div>
-        </div>
-    </div>
-</div>
+            </x-auth-shell>
 @endsection
