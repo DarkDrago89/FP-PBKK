@@ -9,8 +9,11 @@ FP-PBKK/
 ├── 03_DOKUMENTASI/                UseCase.png, ActivityDiagram.png, Screenshot/
 ├── 04_LAPORAN/                    Laporan_Final_Project.pdf
 ├── 05_VIDEO_DEMO/                 Video_Demo.mp4
+├── docs/                          PRD.md dan PRD.pdf (dokumen kebutuhan produk)
 └── README.md
 ```
+
+Rincian kebutuhan aplikasi ada di [docs/PRD.md](docs/PRD.md) dan [docs/PRD.pdf](docs/PRD.pdf).
 
 ## Status artefak
 
