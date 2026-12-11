@@ -7,7 +7,12 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h2 mb-1">Daftarkan restoran Anda</h1>
-                <p class="text-muted mb-4">Setelah mendaftar, restoran menunggu approval super admin sebelum tampil di katalog.</p>
+                <p class="text-muted mb-3">Isi data akun dan profil restoran. Restoran baru tampil di katalog setelah <strong>disetujui super admin</strong>.</p>
+                <ol class="small text-muted ps-3 mb-4">
+                    <li>Daftar &amp; ajukan restoran (status <em>Menunggu Approval</em>).</li>
+                    <li>Sambil menunggu, Anda sudah bisa login dan menyiapkan menu.</li>
+                    <li>Setelah disetujui, Anda mendapat notifikasi dan bisa membuka toko.</li>
+                </ol>
                 <form method="POST" action="{{ route('register.seller') }}" enctype="multipart/form-data" novalidate>
                     @csrf
                     <h2 class="h6 fw-bold text-uppercase text-muted mb-3">1. Akun penjual</h2>

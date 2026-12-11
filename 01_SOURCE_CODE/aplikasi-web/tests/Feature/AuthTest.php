@@ -31,6 +31,38 @@ class AuthTest extends TestCase
         $this->assertTrue(User::where('email', 'rina@example.com')->first()->isPembeli());
     }
 
+    public function test_form_daftar_pembeli_tidak_bisa_menyusupkan_peran_lain(): void
+    {
+        $this->post('/daftar', [
+            'name' => 'Penyusup', 'email' => 'nakal@example.com', 'phone' => '081234567890',
+            'password' => 'password123', 'password_confirmation' => 'password123', 'role' => 'admin',
+        ]);
+
+        $this->assertTrue(User::where('email', 'nakal@example.com')->sole()->isPembeli());
+    }
+
+    public function test_penjual_baru_tidak_tampil_dan_tidak_bisa_buka_toko_sebelum_disetujui(): void
+    {
+        $this->post('/daftar/penjual', [
+            'name' => 'Bu Ani', 'email' => 'ani@example.com', 'phone' => '081234567890',
+            'password' => 'password123', 'password_confirmation' => 'password123',
+            'restaurant_name' => 'Dapur Ani', 'address' => 'Jl. Kampus 2', 'open_time' => '08:00', 'close_time' => '20:00',
+        ]);
+        $seller = User::where('email', 'ani@example.com')->sole();
+
+        $this->actingAs($seller)->patch(route('seller.restaurant.toggle'))->assertSessionHas('error');
+        $this->get(route('restaurants.show', $seller->restaurant))->assertNotFound();
+
+        $this->actingAs($this->admin())->patch(route('admin.restaurants.approve', $seller->restaurant));
+        $this->actingAs($seller->fresh())->patch(route('seller.restaurant.toggle'))->assertSessionHas('success');
+        $this->get(route('restaurants.show', $seller->restaurant))->assertOk();
+    }
+
+    public function test_kotak_akun_demo_tidak_tampil_di_luar_lokal(): void
+    {
+        $this->get('/login')->assertOk()->assertDontSee('Akun demo');
+    }
+
     public function test_tc02_login_dengan_password_salah_ditolak(): void
     {
         $user = $this->buyer();
