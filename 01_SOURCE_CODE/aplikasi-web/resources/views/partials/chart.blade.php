@@ -19,7 +19,7 @@
                 tooltip: { callbacks: { label: (c) => 'Rp' + c.parsed.y.toLocaleString('id-ID') } },
             },
             scales: {
-                y: { beginAtZero: true, ticks: { callback: (v) => 'Rp' + (v >= 1000 ? (v / 1000).toLocaleString('id-ID') + 'rb' : v) }, grid: { color: '#f1ebe5' } },
+                y: { beginAtZero: true, suggestedMax: 50000, ticks: { precision: 0,  callback: (v) => 'Rp' + (v >= 1000 ? (v / 1000).toLocaleString('id-ID') + 'rb' : v) }, grid: { color: '#f1ebe5' } },
                 x: { grid: { display: false } },
             },
         },

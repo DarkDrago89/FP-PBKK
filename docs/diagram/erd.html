@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #fff; font-family: Poppins, sans-serif; }
+  #diagram { display: inline-block; padding: 40px 48px 32px; background: #fffaf3; }
+  h1 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 34px; margin: 0 0 4px; color: #2a1b10; }
+  p.sub { margin: 0 0 18px; color: #6e5d4e; font-size: 14px; }
+  .legend { display: flex; gap: 28px; font-size: 13px; color: #6e5d4e; margin-top: 14px; flex-wrap: wrap; }
+  .legend b { color: #2a1b10; }
+</style></head>
+<body>
+<div id="diagram">
+  <h1>Entity Relationship Diagram: PesanYuk</h1>
+  <p class="sub">Platform food ordering multi-restoran · 10 tabel aplikasi · MySQL (InnoDB, utf8mb4)</p>
+  <pre class="mermaid">
+erDiagram
+    direction LR
+    USERS ||--o| RESTAURANTS : "memiliki (penjual)"
+    USERS ||--o{ CART_ITEMS : "menyimpan"
+    USERS ||--o{ TRANSACTIONS : "melakukan"
+    USERS ||--o{ REVIEWS : "menulis"
+    USERS ||--o{ NOTIFICATIONS : "menerima"
+    RESTAURANTS ||--o{ MENUS : "menjual"
+    RESTAURANTS ||--o{ ORDERS : "menerima"
+    RESTAURANTS ||--o{ REVIEWS : "dinilai"
+    CATEGORIES ||--o{ MENUS : "mengelompokkan"
+    MENUS ||--o{ CART_ITEMS : "dipilih di"
+    MENUS |o--o{ ORDER_ITEMS : "disalin ke"
+    TRANSACTIONS ||--|{ ORDERS : "dipecah per restoran"
+    ORDERS ||--|{ ORDER_ITEMS : "berisi"
+    ORDERS ||--o| REVIEWS : "dinilai sekali"
+
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password "bcrypt"
+        varchar role "pembeli | penjual | admin"
+        varchar phone
+        tinyint is_active
+        timestamp created_at
+    }
+    RESTAURANTS {
+        bigint id PK
+        bigint user_id FK,UK
+        varchar name
+        varchar address
+        text description
+        varchar logo
+        time open_time
+        time close_time
+        tinyint is_open
+        tinyint is_active
+        varchar status "pending | approved | rejected"
+        text rejection_reason
+    }
+    CATEGORIES {
+        bigint id PK
+        varchar name UK
+    }
+    MENUS {
+        bigint id PK
+        bigint restaurant_id FK
+        bigint category_id FK
+        varchar name
+        text description
+        int price
+        varchar photo
+        tinyint is_available
+    }
+    CART_ITEMS {
+        bigint id PK
+        bigint user_id FK
+        bigint menu_id FK
+        int quantity
+        varchar note
+    }
+    TRANSACTIONS {
+        bigint id PK
+        bigint user_id FK
+        varchar code UK "order_id Midtrans"
+        int total_amount
+        varchar payment_status "pending | paid | failed"
+        varchar payment_method
+        varchar snap_token
+        timestamp paid_at
+        timestamp expired_at
+    }
+    ORDERS {
+        bigint id PK
+        bigint transaction_id FK
+        bigint restaurant_id FK
+        varchar order_type "dine_in | takeaway"
+        varchar table_number
+        int subtotal
+        varchar status "6 status pesanan"
+        varchar cancel_reason
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint menu_id FK "nullable"
+        varchar menu_name "salinan saat checkout"
+        int price "salinan saat checkout"
+        int quantity
+        varchar note
+    }
+    REVIEWS {
+        bigint id PK
+        bigint order_id FK,UK
+        bigint user_id FK
+        bigint restaurant_id FK
+        tinyint rating "1-5"
+        text comment
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        varchar notifiable_type "App Models User"
+        bigint notifiable_id FK
+        varchar type
+        text data "JSON"
+        timestamp read_at
+    }
+  </pre>
+  <div class="legend">
+    <span><b>PK</b> primary key</span><span><b>FK</b> foreign key</span><span><b>UK</b> unique</span>
+    <span><b>||--o{</b> satu ke banyak</span><span><b>||--o|</b> satu ke nol/satu</span><span><b>||--|{</b> satu ke satu-atau-banyak</span>
+    <span>Semua tabel juga punya <b>created_at</b> &amp; <b>updated_at</b></span>
+  </div>
+</div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+  mermaid.registerLayoutLoaders(elkLayouts);
+  mermaid.initialize({
+    startOnLoad: false, theme: 'base', securityLevel: 'loose', layout: 'elk',
+    elk: { mergeEdges: false, nodePlacementStrategy: 'NETWORK_SIMPLEX', cycleBreakingStrategy: 'GREEDY' },
+    er: { layoutDirection: 'LR', minEntityWidth: 120, entityPadding: 14, fontSize: 14 },
+    themeVariables: {
+      fontFamily: 'Poppins, sans-serif', fontSize: '14px',
+      primaryColor: '#fdefd6', primaryBorderColor: '#c98a2f', primaryTextColor: '#2a1b10',
+      lineColor: '#7a4a24', tertiaryColor: '#ffffff', attributeBackgroundColorOdd: '#ffffff',
+      attributeBackgroundColorEven: '#fff6e8', background: '#fffaf3',
+    },
+  });
+  await document.fonts.ready;
+  await mermaid.run({ querySelector: '.mermaid' });
+  window.__ready = true;
+</script>
+</body></html>

@@ -19,9 +19,9 @@ Rincian kebutuhan aplikasi ada di [docs/PRD.md](docs/PRD.md) dan [docs/PRD.pdf](
 
 - [x] Source code aplikasi (`01_SOURCE_CODE/aplikasi-web`)
 - [x] `02_DATABASE/database.sql`: dump MySQL (18 tabel + data demo), lihat `02_DATABASE/README.md`
-- [ ] `02_DATABASE/ERD.png`
-- [ ] Use case & activity diagram
-- [ ] Screenshot setiap halaman
+- [x] `02_DATABASE/ERD.png`
+- [x] Use case & activity diagram (`03_DOKUMENTASI/`)
+- [x] Screenshot setiap halaman (`03_DOKUMENTASI/Screenshot/`, daftar di `03_DOKUMENTASI/README.md`)
 - [ ] Laporan PDF
 - [ ] Video demo 5–10 menit
 

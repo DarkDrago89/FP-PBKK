@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"><style>body{margin:0;background:#fff}#diagram{display:block;background:#fffaf3}text{font-family:Poppins,sans-serif}</style></head><body><svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg><script src="activity.js"></script><script>
+document.fonts.ready.then(() => {
+const L0 = 40 + 16;
+const y = r => 120 + 56 + 96 * 0.62 + r * 96;
+drawActivity({
+  title: 'Activity Diagram: Pendaftaran & Approval Restoran',
+  subtitle: 'PRD alur A: penjual mendaftar → super admin menyetujui / menolak → restoran tampil di katalog',
+  lanes: ['Penjual', 'Sistem PesanYuk', 'Super Admin'], laneW: 430, rows: 9,
+  nodes: [
+    { id: 's', lane: 0, row: 0, type: 'start' },
+    { id: 'isi', lane: 0, row: 1, type: 'action', text: ['Isi form akun penjual + profil restoran', '(nama, alamat, jam buka, logo)'] },
+    { id: 'dValid', lane: 1, row: 2, type: 'decision', text: ['Data valid?'], w: 180 },
+    { id: 'perbaiki', lane: 0, row: 2, type: 'action', text: ['Perbaiki isian', '(pesan error per field)'] },
+    { id: 'simpan', lane: 1, row: 3, type: 'action', text: ['Simpan akun penjual & restoran'], status: 'Menunggu Approval' },
+    { id: 'tinjau', lane: 2, row: 4, type: 'action', text: ['Tinjau data restoran', 'di daftar pendaftaran'] },
+    { id: 'dSetuju', lane: 2, row: 5, type: 'decision', text: ['Setujui?'], w: 170 },
+    { id: 'setuju', lane: 1, row: 5, type: 'action', text: ['Restoran tampil di katalog,', 'kirim notifikasi ke penjual'], status: 'Disetujui' },
+    { id: 'buka', lane: 0, row: 6, type: 'action', text: ['Terima notifikasi,', 'buka toko & terima pesanan'] },
+    { id: 'e1', lane: 0, row: 7, type: 'end' },
+    { id: 'alasan', lane: 2, row: 6, type: 'action', text: ['Isi alasan penolakan', '(wajib diisi)'] },
+    { id: 'tolak', lane: 1, row: 7, type: 'action', text: ['Kirim notifikasi berisi alasan', 'ke penjual'], status: 'Ditolak' },
+    { id: 'ulang', lane: 0, row: 8, type: 'action', text: ['Perbaiki data restoran', '& ajukan ulang'] },
+  ],
+  edges: [
+    { from: 's', to: 'isi' },
+    { from: 'isi', to: 'dValid' },
+    { from: 'dValid', to: 'perbaiki', exit: 'left', enter: 'right', label: 'tidak' },
+    { from: 'perbaiki', to: 'isi', exit: 'left', enter: 'left', via: [[L0, y(2)], [L0, y(1)]] },
+    { from: 'dValid', to: 'simpan', label: 'valid' },
+    { from: 'simpan', to: 'tinjau', exit: 'bottom', enter: 'top' },
+    { from: 'tinjau', to: 'dSetuju' },
+    { from: 'dSetuju', to: 'setuju', exit: 'left', enter: 'right', label: 'setujui' },
+    { from: 'setuju', to: 'buka', exit: 'bottom', enter: 'top' },
+    { from: 'buka', to: 'e1' },
+    { from: 'dSetuju', to: 'alasan', label: 'tolak' },
+    { from: 'alasan', to: 'tolak', exit: 'bottom', enter: 'top' },
+    { from: 'tolak', to: 'ulang', exit: 'bottom', enter: 'top' },
+    { from: 'ulang', to: 'simpan', exit: 'left', enter: 'left', via: [[L0, y(8)], [L0, y(3.55)], [470 - 0, y(3.55)], [470, y(3)]], label: 'ajukan ulang', labelAt: [L0, y(6.6)], labelDx: 6 },
+  ],
+  notes: [
+    { lane: 0, row: 4.2, w: 360, h: 84, text: ['Sambil menunggu, penjual sudah bisa', 'login & menyiapkan menu, tetapi', 'restoran belum tampil di katalog.'] },
+  ],
+});
+});
+</script></body></html>

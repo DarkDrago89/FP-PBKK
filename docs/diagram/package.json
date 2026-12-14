@@ -1,0 +1,6 @@
+{
+  "name": "pesanyuk-diagram",
+  "private": true,
+  "description": "Perender ERD, use case, activity diagram, dan screenshot PesanYuk",
+  "dependencies": { "puppeteer-core": "^23.11.1" }
+}

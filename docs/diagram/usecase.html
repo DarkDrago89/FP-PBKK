@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #fff; }
+  #diagram { display: inline-block; background: #fffaf3; }
+  text { font-family: Poppins, sans-serif; fill: #2a1b10; }
+</style></head>
+<body>
+<svg id="diagram" xmlns="http://www.w3.org/2000/svg" width="1800" height="1575" viewBox="0 0 1800 1575"></svg>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('diagram');
+const C = { ink: '#2a1b10', line: '#6b4a2f', box: '#c98a2f', uc: '#fdefd6', ucBorder: '#c98a2f', muted: '#6e5d4e', pay: '#e6eefb', payBorder: '#5b7fb5' };
+function el(tag, attrs, parent = svg) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+function txt(x, y, s, attrs = {}) { const t = el('text', { x, y, 'text-anchor': 'middle', 'font-size': 15, ...attrs }); t.textContent = s; return t; }
+
+// ---------- Data ----------
+const RX = 118, RY = 34;
+const actors = {
+  tamu:     { x: 120,  y: 330,  label: ['Tamu'] },
+  pembeli:  { x: 120,  y: 700,  label: ['Pembeli'] },
+  penjual:  { x: 1680, y: 700,  label: ['Penjual'] },
+  admin:    { x: 1680, y: 1045, label: ['Super Admin'] },
+  midtrans: { x: 900,  y: 1405, label: ['«system»', 'Midtrans Sandbox'] },
+};
+const U = (x, y, label, kind = '') => ({ x, y, label, kind });
+const ucs = {
+  katalog:   U(540, 240, ['Lihat katalog', 'restoran & menu']),
+  cari:      U(540, 320, ['Cari & filter menu', 'per kategori']),
+  ulasan:    U(540, 400, ['Lihat rating', '& ulasan']),
+  daftar:    U(540, 480, ['Registrasi', 'akun pembeli']),
+  keranjang: U(540, 560, ['Kelola keranjang', 'multi-restoran']),
+  checkout:  U(540, 840, ['Checkout', '(dine-in / takeaway)']),
+  lacak:     U(540, 920, ['Lacak status', 'pesanan']),
+  riwayat:   U(540, 1000, ['Lihat riwayat', 'pesanan']),
+  rating:    U(540, 1080, ['Beri rating', '& ulasan']),
+
+  notif:     U(900, 650, ['Terima notifikasi', 'pop-up'], 'shared'),
+  login:     U(900, 760, ['Login'], 'shared'),
+  bayar:     U(900, 905, ['Bayar via', 'Midtrans Snap'], 'pay'),
+  cek:       U(1018, 1020, ['Cek status', 'pembayaran'], 'pay'),
+  webhook:   U(778, 1185, ['Proses notifikasi', 'pembayaran (webhook)'], 'pay'),
+
+  ajukan:    U(1262, 210, ['Daftar & ajukan', 'restoran']),
+  profil:    U(1262, 285, ['Kelola profil &', 'buka/tutup toko']),
+  menu:      U(1262, 360, ['Kelola menu', '(CRUD)']),
+  terima:    U(1262, 435, ['Terima / tolak', 'pesanan']),
+  status:    U(1262, 510, ['Ubah status pesanan', '(Diproses → Siap → Selesai)']),
+  lapPenjual:U(1262, 585, ['Lihat laporan', 'penjualan']),
+
+  approval:  U(1262, 860, ['Setujui / tolak', 'restoran']),
+  pengguna:  U(1262, 935, ['Kelola pengguna', '(aktif / nonaktif)']),
+  restoAktif:U(1262, 1010, ['Aktif / nonaktifkan', 'restoran']),
+  kategori:  U(1262, 1085, ['Kelola kategori', 'menu']),
+  transaksi: U(1262, 1160, ['Lihat semua', 'transaksi']),
+  lapAdmin:  U(1262, 1235, ['Lihat laporan', 'platform']),
+};
+const assoc = [
+  ['tamu', ['katalog', 'cari', 'ulasan', 'daftar']],
+  ['pembeli', ['keranjang', 'notif', 'login', 'checkout', 'lacak', 'riwayat', 'rating']],
+  ['penjual', ['ajukan', 'profil', 'menu', 'terima', 'status', 'lapPenjual', 'notif', 'login']],
+  ['admin', ['approval', 'pengguna', 'restoAktif', 'kategori', 'transaksi', 'lapAdmin']],
+  ['midtrans', ['bayar']],
+];
+const special = [
+  { from: 'checkout', to: 'bayar', type: 'include' },
+  { from: 'cek', to: 'bayar', type: 'extend' },
+  { from: 'pembeli', to: 'tamu', type: 'gen' },
+  { from: 'admin', to: 'login', type: 'assoc', via: [[1590, 788]] },
+  { from: 'midtrans', to: 'webhook', type: 'assoc', via: [[778, 1290]] },
+];
+
+// ---------- Geometri ----------
+function ellipseEdge(u, px, py) {
+  const dx = px - u.x, dy = py - u.y;
+  const t = 1 / Math.sqrt((dx * dx) / ((u.kind === 'shared' || u.kind === 'pay' ? 108 : RX) ** 2) + (dy * dy) / (RY ** 2));
+  return [u.x + dx * t, u.y + dy * t];
+}
+function actorEdge(a, px, py) {
+  // kotak imajiner aktor: lebar 70, tinggi 120 berpusat di badan
+  const cx = a.x, cy = a.y, hw = 38, hh = 62;
+  const dx = px - cx, dy = py - cy;
+  const s = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
+  return [cx + dx * s, cy + dy * s];
+}
+function sideAnchor(u, px, py) {
+  const rx = u.kind === 'shared' || u.kind === 'pay' ? 108 : RX;
+  if (px < u.x - rx) return [u.x - rx, u.y];
+  if (px > u.x + rx) return [u.x + rx, u.y];
+  return py > u.y ? [u.x, u.y + RY] : [u.x, u.y - RY];
+}
+function nodeEdge(id, px, py, mode) {
+  if (!ucs[id]) return actorEdge(actors[id], px, py);
+  return mode === 'center' ? ellipseEdge(ucs[id], px, py) : sideAnchor(ucs[id], px, py);
+}
+function center(id) { const n = ucs[id] || actors[id]; return [n.x, n.y]; }
+
+// ---------- Judul & batas sistem ----------
+txt(40, 58, 'Use Case Diagram: PesanYuk', { 'text-anchor': 'start', 'font-size': 34, 'font-family': 'DM Serif Display, serif', style: 'font-family: DM Serif Display, serif' });
+txt(40, 88, 'Platform food ordering multi-restoran · 4 aktor manusia + 1 sistem eksternal · 25 use case', { 'text-anchor': 'start', 'font-size': 15, fill: C.muted });
+el('rect', { x: 300, y: 150, width: 1220, height: 1155, rx: 22, fill: '#ffffff', stroke: C.box, 'stroke-width': 2 });
+txt(325, 184, 'Sistem PesanYuk', { 'text-anchor': 'start', 'font-size': 18, 'font-weight': 600 });
+// label kelompok
+const group = (x, y, s) => txt(x, y, s, { 'font-size': 12, 'font-weight': 600, fill: C.muted, 'letter-spacing': 2 });
+group(540, 196, 'TAMU & PEMBELI'); group(1262, 172, 'PENJUAL'); group(1262, 815, 'SUPER ADMIN'); group(900, 610, 'BERSAMA'); group(900, 865, 'PEMBAYARAN');
+
+// ---------- Garis (di bawah elips) ----------
+const lines = el('g', {});
+function arrowHead(x, y, angle, type) {
+  const g = el('g', { transform: `translate(${x},${y}) rotate(${angle * 180 / Math.PI})` }, lines);
+  if (type === 'gen') el('path', { d: 'M0,0 L-18,-10 L-18,10 Z', fill: '#fffaf3', stroke: C.line, 'stroke-width': 1.6 }, g);
+  else el('path', { d: 'M-13,-7 L0,0 L-13,7', fill: 'none', stroke: C.line, 'stroke-width': 1.6 }, g);
+}
+function draw(from, to, type = 'assoc', via = []) {
+  const mode = type === 'include' || type === 'extend' ? 'center' : 'side';
+  const pts = [center(from), ...via, center(to)];
+  const a = nodeEdge(from, ...pts[1], mode);
+  const b = nodeEdge(to, ...pts[pts.length - 2], mode);
+  const path = [a, ...via, b];
+  el('path', { d: 'M' + path.map(p => p.join(',')).join(' L'), fill: 'none', stroke: C.line, 'stroke-width': 1.5,
+    'stroke-dasharray': type === 'include' || type === 'extend' ? '7 5' : 'none' }, lines);
+  if (type !== 'assoc') {
+    const p = path[path.length - 2];
+    arrowHead(b[0], b[1], Math.atan2(b[1] - p[1], b[0] - p[0]), type);
+  }
+  if (type === 'include' || type === 'extend') {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const t = txt(mx, my - 8, `«${type}»`, { 'font-size': 13, 'font-style': 'italic', fill: C.muted });
+  }
+}
+for (const [actor, list] of assoc) for (const u of list) draw(actor, u);
+for (const s of special) draw(s.from, s.to, s.type, s.via || []);
+
+// ---------- Use case ----------
+for (const id in ucs) {
+  const u = ucs[id];
+  const rx = u.kind === 'shared' || u.kind === 'pay' ? 108 : RX;
+  el('ellipse', { cx: u.x, cy: u.y, rx, ry: RY, fill: u.kind === 'pay' ? C.pay : (u.kind === 'shared' ? '#fff3dc' : C.uc), stroke: u.kind === 'pay' ? C.payBorder : C.ucBorder, 'stroke-width': 1.6 });
+  const n = u.label.length;
+  u.label.forEach((s, i) => txt(u.x, u.y + 5 + (i - (n - 1) / 2) * 17, s, { 'font-size': s.length > 22 ? 12.5 : 14, 'font-weight': i === 0 ? 500 : 400 }));
+}
+
+// ---------- Aktor (stick figure) ----------
+for (const id in actors) {
+  const a = actors[id];
+  const g = el('g', { transform: `translate(${a.x},${a.y - 30})`, stroke: C.ink, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' });
+  el('circle', { cx: 0, cy: -22, r: 13, fill: '#fffaf3' }, g);
+  el('path', { d: 'M0,-9 L0,30 M-24,6 L24,6 M0,30 L-18,58 M0,30 L18,58' }, g);
+  a.label.forEach((s, i) => txt(a.x, a.y + 52 + i * 19, s, { 'font-size': i === 0 && a.label.length > 1 ? 13 : 16, 'font-weight': i === a.label.length - 1 ? 600 : 400, fill: i === 0 && a.label.length > 1 ? C.muted : C.ink }));
+}
+
+// ---------- Legenda ----------
+const lg = el('g', { transform: 'translate(40,1545)' });
+const item = (x, draw, label) => { draw(x); txt(x + 52, 5, label, { 'text-anchor': 'start', 'font-size': 14, fill: C.muted }).parentNode !== lg && lg.appendChild(svg.lastChild); };
+el('line', { x1: 0, y1: 0, x2: 40, y2: 0, stroke: C.line, 'stroke-width': 1.5 }, lg); el('text', { x: 50, y: 5, 'font-size': 14, fill: C.muted }, lg).textContent = 'asosiasi aktor ↔ use case';
+el('line', { x1: 260, y1: 0, x2: 300, y2: 0, stroke: C.line, 'stroke-width': 1.5, 'stroke-dasharray': '7 5' }, lg); el('text', { x: 310, y: 5, 'font-size': 14, fill: C.muted }, lg).textContent = '«include» / «extend»';
+el('path', { d: 'M480,0 L520,0', stroke: C.line, 'stroke-width': 1.5 }, lg); el('path', { d: 'M520,0 L504,-9 L504,9 Z', fill: '#fffaf3', stroke: C.line, 'stroke-width': 1.5 }, lg); el('text', { x: 530, y: 5, 'font-size': 14, fill: C.muted }, lg).textContent = 'generalisasi (Pembeli mewarisi kemampuan Tamu)';
+el('ellipse', { cx: 940, cy: 0, rx: 22, ry: 10, fill: C.pay, stroke: C.payBorder }, lg); el('text', { x: 970, y: 5, 'font-size': 14, fill: C.muted }, lg).textContent = 'use case pembayaran (melibatkan Midtrans)';
+window.__ready = true;
+</script>
+</body></html>
