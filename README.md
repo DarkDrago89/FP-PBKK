@@ -18,7 +18,7 @@ Rincian kebutuhan aplikasi ada di [docs/PRD.md](docs/PRD.md) dan [docs/PRD.pdf](
 ## Status artefak
 
 - [x] Source code aplikasi (`01_SOURCE_CODE/aplikasi-web`)
-- [ ] `02_DATABASE/database.sql`: ekspor dari MySQL setelah pindah dari SQLite (langkahnya ada di README aplikasi)
+- [x] `02_DATABASE/database.sql`: dump MySQL (18 tabel + data demo), lihat `02_DATABASE/README.md`
 - [ ] `02_DATABASE/ERD.png`
 - [ ] Use case & activity diagram
 - [ ] Screenshot setiap halaman

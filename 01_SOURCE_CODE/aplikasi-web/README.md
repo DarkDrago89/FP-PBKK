@@ -76,8 +76,12 @@ Migration Laravel tidak bergantung pada jenis database, jadi skema yang sama bis
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-4. Jalankan `php artisan migrate:fresh --seed`.
-5. Ekspor untuk pengumpulan: `mysqldump -u root pesanyuk > ../../02_DATABASE/database.sql`.
+4. Isi database dengan **salah satu** cara:
+   - **Impor file jadi:** impor `02_DATABASE/database.sql` lewat phpMyAdmin (Import) atau `mysql -u root < database.sql`.
+     File ini membuat database `pesanyuk` beserta 18 tabel dan data demo. Lalu jalankan `php artisan demo:foto`
+     agar foto menu tampil.
+   - **Dari migration:** `php artisan migrate:fresh --seed` (foto ikut disalin otomatis).
+5. Untuk membuat ulang `database.sql` dari MySQL: `mysqldump -u root pesanyuk > ../../02_DATABASE/database.sql`.
 
 ## Menjalankan tes
 
