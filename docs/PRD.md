@@ -8,7 +8,7 @@ Platform web pemesanan makanan multi-restoran: pembeli memesan menu dari beberap
 
 | Item | Keterangan |
 |---|---|
-| Nama aplikasi | [ditentukan tim] |
+| Nama aplikasi | PesanYuk |
 | Mata kuliah | Web Framework, Final Project (Project Based Learning) |
 | Versi dokumen | 1.0 (draft) |
 | Tim | [Anggota A], [Anggota B], [Anggota C] |
