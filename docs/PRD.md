@@ -1,6 +1,6 @@
 # PRD Platform Food Ordering Multi-Restoran
 
-Dec 10, 2026 · @Penyihir
+Dec 10, 2026
 
 Platform web pemesanan makanan multi-restoran: pembeli memesan menu dari beberapa restoran sekaligus untuk dine-in atau takeaway, lalu membayar lewat Midtrans Sandbox. Dokumen ini adalah PRD Final Project mata kuliah Web Framework (tema FOODORDER) yang dikerjakan 3 orang dalam 7 hari.
 
