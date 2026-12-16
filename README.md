@@ -13,7 +13,7 @@ FP-PBKK/
 └── README.md
 ```
 
-Rincian kebutuhan aplikasi ada di [docs/PRD.md](docs/PRD.md) dan [docs/PRD.pdf](docs/PRD.pdf).
+Rincian kebutuhan aplikasi ada di [docs/PRD.md](docs/PRD.md) dan [docs/PRD.pdf](docs/PRD.pdf). Website deploy: https://fp-pbkk.wasmer.app (repositori buat deploy: https://github.com/Miko-a/FP-PBKK)
 
 ## Video demo
 
